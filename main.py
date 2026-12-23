@@ -1,17 +1,24 @@
-# Your Houseplant Writes Your Performance Review
-# Writes the entry text (121 characters) to /output/entry.txt.
-# OUTPUT_DIR overrides the output directory for local testing only.
+# Houseplant performance review, filed from the windowsill.
+# The plant has opinions; this script merely delivers them.
 import os
+from pathlib import Path
 
-TEXT = 'Exceeds expectations at forgetting to water me; needs improvement in sunlight, compliments, and not moving me for guests.'
+# One line, as requested -- no extra leaves attached.
+TEXT = (
+    "Exceeds expectations at forgetting to water me; needs improvement "
+    "in sunlight, compliments, and not moving me for guests."
+)
 
-def main():
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(TEXT + "\n")
-    os.chmod(path, 0o644)
+
+def deliver() -> Path:
+    # OUTPUT_DIR lets a local test redirect the pot elsewhere.
+    folder = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(TEXT + "\n", encoding="utf-8")
+    # Returning the path makes the __main__ printout useful in logs.
+    return target
+
 
 if __name__ == "__main__":
-    main()
+    print(deliver())
